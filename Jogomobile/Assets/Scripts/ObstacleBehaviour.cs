@@ -1,25 +1,38 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-[RequireComponent(typeof(Collider))]
+/// <summary>
+/// Restarts the current scene when the player hits
+/// this obstacle.
+/// </summary>
 public class ObstacleBehaviour : MonoBehaviour
 {
-    [Tooltip("How long to wait before restarting the game")]
-    [SerializeField, Min(0f)] private float waitTime = 2.0f;
+    [SerializeField]
+    [Tooltip("Quanto tempo esperar antes de reiniciar a cena.")]
+    private float waitTime = 2f;
+
+    private bool isRestarting;
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!collision.gameObject.TryGetComponent<PlayerBehaviour>(out _))
+        if (isRestarting)
+        {
             return;
+        }
 
+        if (!collision.gameObject.TryGetComponent<PlayerBehaviour>(out _))
+        {
+            return;
+        }
+
+        isRestarting = true;
         Destroy(collision.gameObject);
         Invoke(nameof(ResetGame), waitTime);
     }
 
-    /// <summary>Reinicia a cena atual.</summary>
     private void ResetGame()
     {
-        string sceneName = SceneManager.GetActiveScene().name;
-        SceneManager.LoadScene(sceneName);
+        string currentSceneName = SceneManager.GetActiveScene().name;
+        SceneManager.LoadScene(currentSceneName);
     }
 }
